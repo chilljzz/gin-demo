@@ -1,0 +1,115 @@
+basePath: /api
+definitions:
+  request.LoginRequset:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  resopnse.Response:
+    properties:
+      code:
+        type: integer
+      data: {}
+      msg:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: 这是 gin-demo 项目的接口文档，用于生成 curl、测试接口和接入 AI Agent。
+  title: gin-demo API
+  version: "1.0"
+paths:
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: 用户使用用户名和密码登录，成功后返回 JWT token
+      parameters:
+      - description: 登录参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginRequset'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resopnse.Response'
+      summary: 用户登录
+      tags:
+      - 用户
+  /profile:
+    get:
+      description: 根据 JWT token 获取当前登录用户信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resopnse.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取当前用户信息
+      tags:
+      - 用户
+  /users:
+    get:
+      description: 管理员分页查询用户列表
+      parameters:
+      - description: 页码，默认 1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认 10，最大 100
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resopnse.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户列表分页
+      tags:
+      - 管理员
+  /users/{id}:
+    delete:
+      description: 管理员根据用户 ID 删除用户，不能删除当前登录用户
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resopnse.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除用户
+      tags:
+      - 管理员
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
